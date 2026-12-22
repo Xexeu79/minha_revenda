@@ -94,3 +94,4 @@ logs/
 # Supabase - arquivos locais
 supabase/.temp/
 supabase/.branches/
+/supabase.dev.json

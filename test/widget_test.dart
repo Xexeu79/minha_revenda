@@ -1,30 +1,55 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:minha_revenda/main.dart';
+import 'package:minha_revenda/core/app_config.dart';
+import 'package:minha_revenda/features/empresa/empresa_acesso.dart';
+import 'package:minha_revenda/features/home/home_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Sem credenciais, exibe configuração necessária', (tester) async {
+    await tester.pumpWidget(const MinhaRevendaApp());
+    expect(find.text('Minha Revenda'), findsOneWidget);
+    expect(find.text('Configuração necessária'), findsOneWidget);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('Chave secreta e URL HTTP nunca são aceitas', () {
+    expect(
+      const AppConfig(
+        url: 'https://example.supabase.co',
+        publishableKey: 'sb_secret_test',
+      ).isValid,
+      isFalse,
+    );
+    expect(
+      const AppConfig(
+        url: 'http://example.supabase.co',
+        publishableKey: 'sb_publishable_test',
+      ).isValid,
+      isFalse,
+    );
+    expect(
+      const AppConfig(
+        url: 'https://example.supabase.co',
+        publishableKey: 'sb_publishable_test',
+      ).isValid,
+      isTrue,
+    );
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  test('Perfis desconhecidos não concedem acesso', () {
+    expect(Perfil.fromCodigo('ADMIN'), Perfil.admin);
+    expect(Perfil.fromCodigo('OPERADOR'), Perfil.operador);
+    expect(Perfil.fromCodigo('CONSULTA'), Perfil.consulta);
+    expect(Perfil.fromCodigo('OUTRO'), isNull);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('Indicadores usam os valores reais da resposta JSON', () {
+    final d = DashboardOperacional.fromJson({
+      'vendas': {'qt_vendas_registradas': 5, 'vl_vendas_registradas': 150.25},
+      'posicao_atual': {'qt_vendas_pendentes': 2, 'qt_produtos_reposicao': 1},
+    });
+    expect(d.vendas, 5);
+    expect(d.valor, 150.25);
+    expect(d.pendentes, 2);
+    expect(d.reposicao, 1);
   });
 }
