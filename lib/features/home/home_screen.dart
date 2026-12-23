@@ -14,6 +14,7 @@ import '../posvenda/pos_venda_screen.dart';
 import '../financeiro/financeiro_screen.dart';
 import '../relatorios/gerencial_model.dart';
 import '../relatorios/gerencial_screen.dart';
+import '../usuarios/usuario_screen.dart';
 
 class DashboardOperacional {
   const DashboardOperacional({
@@ -78,6 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showCadastros = false;
   bool _showFinanceiro = false;
   bool _showGerencial = false;
+  bool _showUsuarios = false;
   bool _showProdutos = false;
   String? _comprasModulo;
   bool _showEstoque = false;
@@ -130,6 +132,13 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final empresa = widget.empresa;
+    if (_showUsuarios && empresa.perfil == Perfil.admin) {
+      return UsuarioScreen(
+        controller: widget.controller,
+        empresa: empresa,
+        onBack: () => setState(() => _showUsuarios = false),
+      );
+    }
     if (_showGerencial && podeConsultarGerencial(empresa.perfil)) {
       return GerencialScreen(
         controller: widget.controller,
@@ -440,6 +449,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? 'Contas, extrato e fluxo de caixa'
                                         : module.$1 == 'Relatórios gerenciais'
                                         ? 'Resultado, desempenho e posição atual'
+                                        : module.$1 == 'Usuários e permissões'
+                                        ? 'Vínculos, perfis e acesso à empresa'
                                         : 'Em desenvolvimento',
                                   ),
                                   trailing:
@@ -456,6 +467,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         'Renegociações',
                                         'Gestão financeira',
                                         'Relatórios gerenciais',
+                                        'Usuários e permissões',
                                       ].contains(module.$1)
                                       ? const Icon(Icons.chevron_right)
                                       : null,
@@ -500,6 +512,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ? () => setState(
                                           () => _showGerencial = true,
                                         )
+                                      : module.$1 == 'Usuários e permissões'
+                                      ? () =>
+                                            setState(() => _showUsuarios = true)
                                       : null,
                                 ),
                               ),

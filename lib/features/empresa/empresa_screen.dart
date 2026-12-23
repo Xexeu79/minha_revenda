@@ -46,6 +46,14 @@ class _EmpresaScreenState extends State<EmpresaScreen> {
           ),
           const SizedBox(height: 8),
           Text(c.session?.user.email ?? ''),
+          if (c.session != null) ...[
+            const SizedBox(height: 8),
+            const Text('Código para solicitar vínculo:'),
+            SelectableText(c.session!.user.id),
+            const Text(
+              'Compartilhe este código e seu e-mail apenas com o administrador da empresa.',
+            ),
+          ],
           const SizedBox(height: 20),
           if (c.loading)
             const Center(child: CircularProgressIndicator())
