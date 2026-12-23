@@ -5,6 +5,7 @@ import '../../core/app_theme.dart';
 import '../auth/session_controller.dart';
 import '../empresa/empresa_acesso.dart';
 import '../cadastros/cadastros_screen.dart';
+import '../produtos/produtos_screen.dart';
 
 class DashboardOperacional {
   const DashboardOperacional({
@@ -67,6 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<DashboardOperacional> _dashboard;
   bool _busy = false;
   bool _showCadastros = false;
+  bool _showProdutos = false;
   String? _error;
 
   @override
@@ -118,6 +120,13 @@ class _HomeScreenState extends State<HomeScreen> {
         controller: widget.controller,
         empresa: empresa,
         onBack: () => setState(() => _showCadastros = false),
+      );
+    }
+    if (_showProdutos) {
+      return ProdutosScreen(
+        controller: widget.controller,
+        empresa: empresa,
+        onBack: () => setState(() => _showProdutos = false),
       );
     }
     final modules = <(String, IconData)>[
@@ -319,15 +328,24 @@ class _HomeScreenState extends State<HomeScreen> {
                                   subtitle: Text(
                                     module.$1 == 'Cadastros comerciais'
                                         ? 'Clientes, fornecedores, marcas e categorias'
+                                        : module.$1 == 'Produtos e preços'
+                                        ? 'Produtos, fornecedores e promoções'
                                         : 'Em desenvolvimento',
                                   ),
-                                  trailing: module.$1 == 'Cadastros comerciais'
+                                  trailing:
+                                      [
+                                        'Cadastros comerciais',
+                                        'Produtos e preços',
+                                      ].contains(module.$1)
                                       ? const Icon(Icons.chevron_right)
                                       : null,
                                   onTap: module.$1 == 'Cadastros comerciais'
                                       ? () => setState(
                                           () => _showCadastros = true,
                                         )
+                                      : module.$1 == 'Produtos e preços'
+                                      ? () =>
+                                            setState(() => _showProdutos = true)
                                       : null,
                                 ),
                               ),
