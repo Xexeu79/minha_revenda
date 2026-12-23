@@ -43,4 +43,7 @@ Validar transferência existente no DEV (movimentos 226 e 227; clicar apenas em 
 
 ## Homologacao final - 23/12/2026
 - Migration 014 aplicada e teste 016 aprovado.
-- 126 testes SQL de regressao aprovados. - Flutter Analyze sem erros e 100 testes aprovados. - Homologacao funcional e permissoes dos tres perfis aprovadas no DEV. - Saldo financeiro reconciliado em R$ 735,80.
+- 126 testes SQL de regressao aprovados.
+- Flutter Analyze sem erros e 100 testes aprovados.
+- Homologacao funcional e permissoes dos tres perfis aprovadas no DEV.
+- Saldo financeiro reconciliado em R$ 735,80.
