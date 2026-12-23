@@ -9,6 +9,7 @@ import '../produtos/produtos_screen.dart';
 import '../compras/compras_screen.dart';
 import '../estoque/estoque_screen.dart';
 import '../vendas/vendas_screen.dart';
+import '../receber/receber_screen.dart';
 
 class DashboardOperacional {
   const DashboardOperacional({
@@ -75,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _comprasModulo;
   bool _showEstoque = false;
   bool _showVendas = false;
+  String? _receberModulo;
   String? _error;
 
   @override
@@ -162,6 +164,17 @@ class _HomeScreenState extends State<HomeScreen> {
         empresa: empresa,
         onBack: () => setState(() {
           _showVendas = false;
+          _dashboard = _fetch();
+        }),
+      );
+    }
+    if (_receberModulo != null) {
+      return ReceberScreen(
+        controller: widget.controller,
+        empresa: empresa,
+        historico: _receberModulo == 'Recebimentos',
+        onBack: () => setState(() {
+          _receberModulo = null;
           _dashboard = _fetch();
         }),
       );
@@ -375,6 +388,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? 'Saldos, reservas e inventários'
                                         : module.$1 == 'Vendas e encomendas'
                                         ? 'Vendas, entregas e condições de pagamento'
+                                        : module.$1 == 'Contas a receber'
+                                        ? 'Títulos, saldos e baixas'
+                                        : module.$1 == 'Recebimentos'
+                                        ? 'Pagamentos, liquidações e estornos'
                                         : 'Em desenvolvimento',
                                   ),
                                   trailing:
@@ -385,6 +402,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         'Contas a pagar',
                                         'Estoque',
                                         'Vendas e encomendas',
+                                        'Contas a receber',
+                                        'Recebimentos',
                                       ].contains(module.$1)
                                       ? const Icon(Icons.chevron_right)
                                       : null,
@@ -407,6 +426,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                             setState(() => _showEstoque = true)
                                       : module.$1 == 'Vendas e encomendas'
                                       ? () => setState(() => _showVendas = true)
+                                      : [
+                                          'Contas a receber',
+                                          'Recebimentos',
+                                        ].contains(module.$1)
+                                      ? () => setState(
+                                          () => _receberModulo = module.$1,
+                                        )
                                       : null,
                                 ),
                               ),
