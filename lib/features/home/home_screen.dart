@@ -8,6 +8,7 @@ import '../cadastros/cadastros_screen.dart';
 import '../produtos/produtos_screen.dart';
 import '../compras/compras_screen.dart';
 import '../estoque/estoque_screen.dart';
+import '../vendas/vendas_screen.dart';
 
 class DashboardOperacional {
   const DashboardOperacional({
@@ -73,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showProdutos = false;
   String? _comprasModulo;
   bool _showEstoque = false;
+  bool _showVendas = false;
   String? _error;
 
   @override
@@ -150,6 +152,16 @@ class _HomeScreenState extends State<HomeScreen> {
         empresa: empresa,
         onBack: () => setState(() {
           _showEstoque = false;
+          _dashboard = _fetch();
+        }),
+      );
+    }
+    if (_showVendas) {
+      return VendasScreen(
+        controller: widget.controller,
+        empresa: empresa,
+        onBack: () => setState(() {
+          _showVendas = false;
           _dashboard = _fetch();
         }),
       );
@@ -361,6 +373,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? 'Parcelas, pagamentos e estornos'
                                         : module.$1 == 'Estoque'
                                         ? 'Saldos, reservas e inventários'
+                                        : module.$1 == 'Vendas e encomendas'
+                                        ? 'Vendas, entregas e condições de pagamento'
                                         : 'Em desenvolvimento',
                                   ),
                                   trailing:
@@ -370,6 +384,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         'Compras',
                                         'Contas a pagar',
                                         'Estoque',
+                                        'Vendas e encomendas',
                                       ].contains(module.$1)
                                       ? const Icon(Icons.chevron_right)
                                       : null,
@@ -390,6 +405,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       : module.$1 == 'Estoque'
                                       ? () =>
                                             setState(() => _showEstoque = true)
+                                      : module.$1 == 'Vendas e encomendas'
+                                      ? () => setState(() => _showVendas = true)
                                       : null,
                                 ),
                               ),

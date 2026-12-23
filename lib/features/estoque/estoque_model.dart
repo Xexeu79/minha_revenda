@@ -101,9 +101,14 @@ String situacaoReservaEstoque(EstoqueRow r, DateTime agora) {
   return 'Ativa';
 }
 
-bool podeLiberarReservaEstoque(Perfil perfil, String usuario, EstoqueRow r) =>
+bool podeLiberarReservaEstoque(
+  Perfil perfil,
+  String usuario,
+  EstoqueRow r, {
+  DateTime? agora,
+}) =>
     estoquePodeReservar(perfil) &&
-    r['dt_liberacao'] == null &&
+    situacaoReservaEstoque(r, agora ?? DateTime.now().toUtc()) == 'Ativa' &&
     r['cd_venda_item'] == null &&
     (perfil == Perfil.admin || r['cd_usuario_cadastro'] == usuario);
 
