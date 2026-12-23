@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/app_theme.dart';
 import '../auth/session_controller.dart';
 import '../empresa/empresa_acesso.dart';
+import '../cadastros/cadastros_screen.dart';
 
 class DashboardOperacional {
   const DashboardOperacional({
@@ -65,6 +66,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late Future<DashboardOperacional> _dashboard;
   bool _busy = false;
+  bool _showCadastros = false;
   String? _error;
 
   @override
@@ -111,8 +113,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final empresa = widget.empresa;
+    if (_showCadastros) {
+      return CadastrosScreen(
+        controller: widget.controller,
+        empresa: empresa,
+        onBack: () => setState(() => _showCadastros = false),
+      );
+    }
     final modules = <(String, IconData)>[
-      ('Clientes e fornecedores', Icons.people_outline),
+      ('Cadastros comerciais', Icons.people_outline),
       ('Produtos e preços', Icons.inventory_2_outlined),
       ('Compras', Icons.shopping_cart_outlined),
       ('Estoque', Icons.warehouse_outlined),
@@ -283,9 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'As telas de operação serão liberadas nas próximas etapas.',
-                  ),
+                  const Text('Selecione um módulo disponível.'),
                   const SizedBox(height: 12),
                   LayoutBuilder(
                     builder: (context, constraints) {
@@ -309,7 +316,19 @@ class _HomeScreenState extends State<HomeScreen> {
                                 child: ListTile(
                                   leading: Icon(module.$2, color: brandColor),
                                   title: Text(module.$1),
-                                  subtitle: const Text('Em desenvolvimento'),
+                                  subtitle: Text(
+                                    module.$1 == 'Cadastros comerciais'
+                                        ? 'Clientes, fornecedores, marcas e categorias'
+                                        : 'Em desenvolvimento',
+                                  ),
+                                  trailing: module.$1 == 'Cadastros comerciais'
+                                      ? const Icon(Icons.chevron_right)
+                                      : null,
+                                  onTap: module.$1 == 'Cadastros comerciais'
+                                      ? () => setState(
+                                          () => _showCadastros = true,
+                                        )
+                                      : null,
                                 ),
                               ),
                             ),
