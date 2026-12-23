@@ -6,6 +6,7 @@ import '../auth/session_controller.dart';
 import '../empresa/empresa_acesso.dart';
 import '../cadastros/cadastros_screen.dart';
 import '../produtos/produtos_screen.dart';
+import '../compras/compras_screen.dart';
 
 class DashboardOperacional {
   const DashboardOperacional({
@@ -69,6 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _busy = false;
   bool _showCadastros = false;
   bool _showProdutos = false;
+  String? _comprasModulo;
   String? _error;
 
   @override
@@ -127,6 +129,17 @@ class _HomeScreenState extends State<HomeScreen> {
         controller: widget.controller,
         empresa: empresa,
         onBack: () => setState(() => _showProdutos = false),
+      );
+    }
+    if (_comprasModulo != null) {
+      return ComprasScreen(
+        controller: widget.controller,
+        empresa: empresa,
+        contasAPagar: _comprasModulo == 'Contas a pagar',
+        onBack: () => setState(() {
+          _comprasModulo = null;
+          _dashboard = _fetch();
+        }),
       );
     }
     final modules = <(String, IconData)>[
@@ -330,12 +343,18 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? 'Clientes, fornecedores, marcas e categorias'
                                         : module.$1 == 'Produtos e preços'
                                         ? 'Produtos, fornecedores e promoções'
+                                        : module.$1 == 'Compras'
+                                        ? 'Pedidos e recebimento de mercadorias'
+                                        : module.$1 == 'Contas a pagar'
+                                        ? 'Parcelas, pagamentos e estornos'
                                         : 'Em desenvolvimento',
                                   ),
                                   trailing:
                                       [
                                         'Cadastros comerciais',
                                         'Produtos e preços',
+                                        'Compras',
+                                        'Contas a pagar',
                                       ].contains(module.$1)
                                       ? const Icon(Icons.chevron_right)
                                       : null,
@@ -346,6 +365,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                       : module.$1 == 'Produtos e preços'
                                       ? () =>
                                             setState(() => _showProdutos = true)
+                                      : [
+                                          'Compras',
+                                          'Contas a pagar',
+                                        ].contains(module.$1)
+                                      ? () => setState(
+                                          () => _comprasModulo = module.$1,
+                                        )
                                       : null,
                                 ),
                               ),
