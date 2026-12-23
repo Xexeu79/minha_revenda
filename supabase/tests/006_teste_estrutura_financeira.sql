@@ -1,5 +1,6 @@
 /*
  MINHA REVENDA - Teste 006: Estrutura financeira
+ Requer migration 014 (movimentos manuais somente ADMIN).
  Executar exclusivamente no DEV, como postgres, em uma unica sessao.
  Interromper ao primeiro erro e executar ROLLBACK se necessario.
  Dados ficticios revertidos ao final; sequences podem avancar.
@@ -108,9 +109,7 @@ BEGIN
 END;
 $$;
 
--- OPERADOR A: pode movimentar sem despesa ou categoria, nao pode ver saldos gerais.
-SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000042',true);
-SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000042","role":"authenticated"}',true);
+-- ADMIN A: movimentacao manual (regra da migration 014).
 DO $$
 DECLARE
     a bigint:=current_setting('teste.empresa_a')::bigint;
@@ -137,6 +136,20 @@ BEGIN
         THEN RAISE EXCEPTION 'TESTE 16 FALHOU'; END IF;
     RAISE NOTICE 'TESTE 16 OK - Transferencia tem duas pernas e soma zero';
 
+END;
+$$;
+
+-- OPERADOR A: nao pode movimentar manualmente nem ver saldos gerais.
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000042',true);
+SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000042","role":"authenticated"}',true);
+DO $$
+DECLARE
+    a bigint:=current_setting('teste.empresa_a')::bigint;
+    ca bigint:=current_setting('teste.conta_a')::bigint;
+    cb bigint:=current_setting('teste.conta_a2')::bigint;
+    d date:=(statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date;
+    op uuid:=current_setting('teste.transferencia')::uuid;
+BEGIN
     IF EXISTS(SELECT 1 FROM revenda.vw_conta_financeira_saldo)
         OR EXISTS(SELECT 1 FROM revenda.caixa_movimento WHERE cd_usuario_cadastro<>auth.uid()) THEN RAISE EXCEPTION 'TESTE 17 FALHOU'; END IF;
     RAISE NOTICE 'TESTE 17 OK - Operador ve apenas seus movimentos, sem saldo global';

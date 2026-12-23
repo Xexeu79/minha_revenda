@@ -1,3 +1,4 @@
+-- Requer migration 014: movimentacao manual exclusiva de ADMIN; OPERADOR realiza recebimento comercial.
 /* MINHA REVENDA - Teste 014: Auditoria e rastreabilidade.
  DEV como postgres em uma unica sessao. Em erro interrompa e execute ROLLBACK.
  Dados ficticios revertidos; sequences podem avancar. */
@@ -173,10 +174,24 @@ DECLARE a bigint:=current_setting('teste.empresa_a')::bigint; b bigint:=current_
     p bigint:=current_setting('teste.prod_a')::bigint; ba bigint:=current_setting('teste.bank')::bigint;
     pix bigint:=current_setting('teste.pix')::bigint;
     op uuid:=gen_random_uuid();
+    v bigint; vi bigint; t bigint;
 BEGIN
 IF NOT coalesce((NOT EXISTS(SELECT 1 FROM revenda.auditoria_evento)),false) THEN RAISE EXCEPTION 'TESTE 28 FALHOU - OPERADOR nao consulta auditoria'; END IF;
     RAISE NOTICE 'TESTE 28 OK - OPERADOR nao consulta auditoria';
-PERFORM revenda.fn_registrar_movimento_caixa(a,ba,'RECEITA_AVULSA',7,d,'Receita operador',op);
+-- Apos migration 014, o operador movimenta caixa pelo recebimento operacional.
+    v:=revenda.fn_registrar_venda_financeira(a,cli,d,'AVISTA',
+        jsonb_build_array(jsonb_build_object('cd_produto',p,'qt_produto',1,'tp_atendimento','ESTOQUE','vl_preco_unitario',30)),
+        gen_random_uuid());
+    SELECT cd_venda_item INTO vi FROM revenda.venda_item WHERE cd_empresa=a AND cd_venda=v;
+    PERFORM revenda.fn_registrar_entrega_venda(a,v,d,jsonb_build_array(jsonb_build_object('cd_venda_item',vi,'qt_entregue',1)),gen_random_uuid());
+    SELECT cd_conta_receber INTO t FROM revenda.vw_conta_receber_saldo WHERE cd_empresa=a AND cd_venda=v;
+    PERFORM revenda.fn_registrar_recebimento_cliente(a,cli,d,
+        jsonb_build_array(jsonb_build_object('cd_conta_receber',t,'vl_baixa',30)),
+        jsonb_build_array(jsonb_build_object('cd_forma_pagamento',pix,'cd_conta_financeira',ba,'vl_recebido',30)),op);
+    SELECT cd_operacao INTO op FROM revenda.caixa_movimento
+        WHERE cd_empresa=a AND cd_usuario_cadastro=u AND tp_movimento='RECEBIMENTO_CLIENTE'
+        ORDER BY cd_caixa_movimento DESC LIMIT 1;
+    IF op IS NULL THEN RAISE EXCEPTION 'Recebimento operacional nao gerou movimento'; END IF;
     PERFORM set_config('teste.op_operador',op::text,true);
 IF NOT coalesce((NOT EXISTS(SELECT 1 FROM revenda.auditoria_evento)),false) THEN RAISE EXCEPTION 'TESTE 29 FALHOU - OPERADOR movimenta sem receber permissao de ler trilha'; END IF;
     RAISE NOTICE 'TESTE 29 OK - OPERADOR movimenta sem receber permissao de ler trilha';

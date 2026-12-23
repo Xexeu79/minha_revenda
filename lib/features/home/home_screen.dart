@@ -11,6 +11,7 @@ import '../estoque/estoque_screen.dart';
 import '../vendas/vendas_screen.dart';
 import '../receber/receber_screen.dart';
 import '../posvenda/pos_venda_screen.dart';
+import '../financeiro/financeiro_screen.dart';
 
 class DashboardOperacional {
   const DashboardOperacional({
@@ -73,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<DashboardOperacional> _dashboard;
   bool _busy = false;
   bool _showCadastros = false;
+  bool _showFinanceiro = false;
   bool _showProdutos = false;
   String? _comprasModulo;
   bool _showEstoque = false;
@@ -125,6 +127,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final empresa = widget.empresa;
+    if (_showFinanceiro) {
+      return FinanceiroScreen(
+        controller: widget.controller,
+        empresa: empresa,
+        onBack: () => setState(() {
+          _showFinanceiro = false;
+          _dashboard = _fetch();
+        }),
+      );
+    }
     if (_showCadastros) {
       return CadastrosScreen(
         controller: widget.controller,
@@ -410,6 +422,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? 'Mercadorias, créditos e reembolsos'
                                         : module.$1 == 'Renegociações'
                                         ? 'Acordos e novas parcelas'
+                                        : module.$1 == 'Gestão financeira'
+                                        ? 'Contas, extrato e fluxo de caixa'
                                         : 'Em desenvolvimento',
                                   ),
                                   trailing:
@@ -424,6 +438,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         'Recebimentos',
                                         'Devoluções',
                                         'Renegociações',
+                                        'Gestão financeira',
                                       ].contains(module.$1)
                                       ? const Icon(Icons.chevron_right)
                                       : null,
@@ -459,6 +474,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ].contains(module.$1)
                                       ? () => setState(
                                           () => _posVendaModulo = module.$1,
+                                        )
+                                      : module.$1 == 'Gestão financeira'
+                                      ? () => setState(
+                                          () => _showFinanceiro = true,
                                         )
                                       : null,
                                 ),
