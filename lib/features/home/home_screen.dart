@@ -10,6 +10,7 @@ import '../compras/compras_screen.dart';
 import '../estoque/estoque_screen.dart';
 import '../vendas/vendas_screen.dart';
 import '../receber/receber_screen.dart';
+import '../posvenda/pos_venda_screen.dart';
 
 class DashboardOperacional {
   const DashboardOperacional({
@@ -77,6 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showEstoque = false;
   bool _showVendas = false;
   String? _receberModulo;
+  String? _posVendaModulo;
   String? _error;
 
   @override
@@ -179,6 +181,17 @@ class _HomeScreenState extends State<HomeScreen> {
         }),
       );
     }
+    if (_posVendaModulo != null) {
+      return PosVendaScreen(
+        controller: widget.controller,
+        empresa: empresa,
+        renegociacoes: _posVendaModulo == 'Renegociações',
+        onBack: () => setState(() {
+          _posVendaModulo = null;
+          _dashboard = _fetch();
+        }),
+      );
+    }
     final modules = <(String, IconData)>[
       ('Cadastros comerciais', Icons.people_outline),
       ('Produtos e preços', Icons.inventory_2_outlined),
@@ -188,6 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ('Contas a receber', Icons.receipt_long_outlined),
       ('Recebimentos', Icons.payments_outlined),
       ('Devoluções', Icons.assignment_return_outlined),
+      ('Renegociações', Icons.receipt_long_outlined),
       if (empresa.perfil != Perfil.operador) ...[
         ('Contas a pagar', Icons.request_quote_outlined),
         ('Gestão financeira', Icons.account_balance_wallet_outlined),
@@ -392,6 +406,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? 'Títulos, saldos e baixas'
                                         : module.$1 == 'Recebimentos'
                                         ? 'Pagamentos, liquidações e estornos'
+                                        : module.$1 == 'Devoluções'
+                                        ? 'Mercadorias, créditos e reembolsos'
+                                        : module.$1 == 'Renegociações'
+                                        ? 'Acordos e novas parcelas'
                                         : 'Em desenvolvimento',
                                   ),
                                   trailing:
@@ -404,6 +422,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         'Vendas e encomendas',
                                         'Contas a receber',
                                         'Recebimentos',
+                                        'Devoluções',
+                                        'Renegociações',
                                       ].contains(module.$1)
                                       ? const Icon(Icons.chevron_right)
                                       : null,
@@ -432,6 +452,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ].contains(module.$1)
                                       ? () => setState(
                                           () => _receberModulo = module.$1,
+                                        )
+                                      : [
+                                          'Devoluções',
+                                          'Renegociações',
+                                        ].contains(module.$1)
+                                      ? () => setState(
+                                          () => _posVendaModulo = module.$1,
                                         )
                                       : null,
                                 ),
