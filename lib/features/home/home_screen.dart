@@ -12,6 +12,8 @@ import '../vendas/vendas_screen.dart';
 import '../receber/receber_screen.dart';
 import '../posvenda/pos_venda_screen.dart';
 import '../financeiro/financeiro_screen.dart';
+import '../relatorios/gerencial_model.dart';
+import '../relatorios/gerencial_screen.dart';
 
 class DashboardOperacional {
   const DashboardOperacional({
@@ -75,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _busy = false;
   bool _showCadastros = false;
   bool _showFinanceiro = false;
+  bool _showGerencial = false;
   bool _showProdutos = false;
   String? _comprasModulo;
   bool _showEstoque = false;
@@ -127,6 +130,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final empresa = widget.empresa;
+    if (_showGerencial && podeConsultarGerencial(empresa.perfil)) {
+      return GerencialScreen(
+        controller: widget.controller,
+        empresa: empresa,
+        onBack: () => setState(() {
+          _showGerencial = false;
+          _dashboard = _fetch();
+        }),
+      );
+    }
     if (_showFinanceiro) {
       return FinanceiroScreen(
         controller: widget.controller,
@@ -217,8 +230,9 @@ class _HomeScreenState extends State<HomeScreen> {
       if (empresa.perfil != Perfil.operador) ...[
         ('Contas a pagar', Icons.request_quote_outlined),
         ('Gestão financeira', Icons.account_balance_wallet_outlined),
-        ('Relatórios gerenciais', Icons.bar_chart),
       ],
+      if (podeConsultarGerencial(empresa.perfil))
+        ('Relatórios gerenciais', Icons.bar_chart),
       if (empresa.perfil == Perfil.admin) ...[
         ('Usuários e permissões', Icons.manage_accounts_outlined),
         ('Auditoria', Icons.history),
@@ -424,6 +438,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? 'Acordos e novas parcelas'
                                         : module.$1 == 'Gestão financeira'
                                         ? 'Contas, extrato e fluxo de caixa'
+                                        : module.$1 == 'Relatórios gerenciais'
+                                        ? 'Resultado, desempenho e posição atual'
                                         : 'Em desenvolvimento',
                                   ),
                                   trailing:
@@ -439,6 +455,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         'Devoluções',
                                         'Renegociações',
                                         'Gestão financeira',
+                                        'Relatórios gerenciais',
                                       ].contains(module.$1)
                                       ? const Icon(Icons.chevron_right)
                                       : null,
@@ -478,6 +495,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                       : module.$1 == 'Gestão financeira'
                                       ? () => setState(
                                           () => _showFinanceiro = true,
+                                        )
+                                      : module.$1 == 'Relatórios gerenciais'
+                                      ? () => setState(
+                                          () => _showGerencial = true,
                                         )
                                       : null,
                                 ),
